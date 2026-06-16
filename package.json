@@ -1,0 +1,33 @@
+{
+  "name": "hdb-playground-adventure",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5182",
+    "dev:private": "VITE_PRIVATE_COMPANIONS=1 vite --mode private --host 127.0.0.1 --port 5182",
+    "build": "tsc && vite build && npm run verify:privacy",
+    "preview": "vite preview --host 127.0.0.1 --port 4182",
+    "generate:companions": "blender --background --python scripts/blender/generate_companions.py",
+    "verify:privacy": "node scripts/verify-privacy.mjs",
+    "qa": "node scripts/qa-game.mjs",
+    "perf": "node scripts/perf-game.mjs"
+  },
+  "dependencies": {
+    "@react-three/drei": "latest",
+    "@react-three/fiber": "latest",
+    "@vitejs/plugin-react": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "three": "latest",
+    "typescript": "latest",
+    "vite": "latest"
+  },
+  "devDependencies": {
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@types/three": "latest",
+    "playwright": "latest"
+  }
+}
