@@ -77,7 +77,7 @@ function ParentSettings() {
         <div className="setting-toggles">
           <label>
             <input type="checkbox" checked={!state.settings.muted} onChange={(event) => dispatch({ type: 'set-muted', muted: !event.target.checked })} />
-            Ambient sound
+            Music and sound effects
           </label>
           <label>
             <input type="checkbox" checked={state.settings.comfortCamera} onChange={(event) => dispatch({ type: 'set-comfort', enabled: event.target.checked })} />

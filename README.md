@@ -25,7 +25,7 @@ The style is intentionally cute and toy-like. It is not trying to be photorealis
 - **Adventure loop**: complete quests, collect stars, unlock toy blocks, place safe snap-build pieces, and grow the sticker book.
 - **Expanded HDB neighborhood**: sheltered walkway, garden, benches, NPCs, playground pets, Sheng Xiong, Koufu, Sparkle Tots, Holland Village, gymnastics school, Great World, bus stop, zoo, swimming pool, and Lego shop.
 - **Rideable vehicles and toy rides**: Rae and Zoe can board the bus, ride the Great World train loop, swim end-to-end at the pool, and try a safe tiger safari ride at the zoo.
-- **Parent settings**: remappable keys, comfort camera, ambient sound toggle, reset progress, and a privacy-safe normal build.
+- **Parent settings**: remappable keys, comfort camera, music and sound effects toggle, reset progress, and a privacy-safe normal build.
 
 ## Tool Stack
 
@@ -37,6 +37,7 @@ This is a browser-first Three.js game.
 - **3D helpers**: `@react-three/drei` for HTML labels and scene helpers
 - **World modeling**: procedurally modeled in code with Three.js primitives, reusable React scene components, rounded boxes, spheres, capsules, torus meshes, paths, labels, Catmull-Rom ride curves, and simple material palettes
 - **Animation and movement**: custom TypeScript character controller, activity anchors, curve-following rides, companion-follow behavior, and toy-style procedural limb animation
+- **Audio**: lightweight WebAudio music and sound effects generated in code, with no external audio files
 - **QA**: Playwright browser automation, screenshot capture, privacy verifier, and production build checks
 - **README media**: QA screenshots plus Pillow-generated GIF previews
 
