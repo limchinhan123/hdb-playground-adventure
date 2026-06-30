@@ -6,6 +6,12 @@
 
 ![Gameplay tour](docs/screenshots/gameplay-tour.gif)
 
+## Play Now
+
+Play the live Vercel build here:
+
+**[hdb-playground-adventure.vercel.app](https://hdb-playground-adventure.vercel.app)**
+
 ## What This Is
 
 HDB Playground Adventure is a polished Three.js playground game built around two switchable child characters, Rae and Zoe. It started as a playground prototype and has grown into a bright local-neighborhood sandbox with quests, collectibles, rideable vehicles, and a clean child-friendly control scheme.
@@ -110,6 +116,8 @@ Third-party names such as Three.js, React, Vite, Vercel, GitHub, Lego, Sparkle T
 
 ## Controls
 
+On desktop, use the keyboard. On mobile or tablet, use the compact touch controls: left D-pad to move/turn, pink star to jump/use/interact, and blue friend button to switch Rae/Zoe.
+
 | Action | Default Key |
 | --- | --- |
 | Move forward / backward | `ArrowUp` / `ArrowDown` |
@@ -156,6 +164,12 @@ npm run perf
 ## Deploying
 
 This is a static Vite app, so it can be deployed to Vercel, Netlify, Cloudflare Pages, or a VPS that serves the `dist/` folder.
+
+Current production deployment:
+
+```text
+https://hdb-playground-adventure.vercel.app
+```
 
 For Vercel:
 

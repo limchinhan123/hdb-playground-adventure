@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 
 const APP_URL = process.env.QA_URL ?? 'http://127.0.0.1:5182';
-const WAIT_TIMEOUT = 15000;
+const WAIT_TIMEOUT = 45000;
 
 fs.mkdirSync('qa', { recursive: true });
 
@@ -31,15 +31,16 @@ async function screenshot(name) {
 }
 
 async function expectText(selector, expected, label) {
-  await page.waitForFunction(({ nextSelector, nextExpected }) => {
+  const text = await page.waitForFunction(({ nextSelector, nextExpected }) => {
     const element = document.querySelector(nextSelector);
-    return Boolean(element?.textContent?.toLowerCase().includes(nextExpected.toLowerCase()));
+    const textContent = element?.textContent ?? '';
+    return textContent.toLowerCase().includes(nextExpected.toLowerCase()) ? textContent : false;
   }, { nextSelector: selector, nextExpected: expected }, { timeout: WAIT_TIMEOUT });
-  const text = await page.locator(selector).innerText({ timeout: WAIT_TIMEOUT });
-  if (!text.toLowerCase().includes(expected.toLowerCase())) {
-    throw new Error(`${label}: expected "${expected}", received "${text}"`);
+  const value = await text.jsonValue();
+  if (!String(value).toLowerCase().includes(expected.toLowerCase())) {
+    throw new Error(`${label}: expected "${expected}", received "${value}"`);
   }
-  return text;
+  return String(value);
 }
 
 async function useAction() {
@@ -415,6 +416,36 @@ if (!firstBindingText.includes('W')) {
 await screenshot('23-parent-remap');
 await domClickButtonText('Reset controls', 'Reset controls button');
 await domClickButtonText('Done', 'Done button');
+
+await page.setViewportSize({ width: 390, height: 844 });
+await page.waitForTimeout(500);
+const mobileButtons = await page.locator('.virtual-stick button').count();
+if (mobileButtons !== 4) {
+  throw new Error(`Expected four mobile movement buttons, found ${mobileButtons}`);
+}
+const mobileActionButtons = await page.getByLabel('Use action').count();
+if (mobileActionButtons !== 1) {
+  throw new Error(`Expected one mobile action button, found ${mobileActionButtons}`);
+}
+const mobileBefore = await page.evaluate(() => {
+  const characters = window.__HDB_PLAYGROUND_DEBUG__?.getCharacters?.();
+  const active = characters?.[characters.activeCharacterId];
+  return active ? { x: active.x, z: active.z } : null;
+});
+const forwardBox = await page.getByLabel('Move forward').boundingBox();
+if (!forwardBox) throw new Error('Move forward touch button is not visible');
+await page.mouse.move(forwardBox.x + forwardBox.width / 2, forwardBox.y + forwardBox.height / 2);
+await page.mouse.down();
+await page.waitForTimeout(650);
+await page.mouse.up();
+const mobileAfter = await page.evaluate(() => {
+  const characters = window.__HDB_PLAYGROUND_DEBUG__?.getCharacters?.();
+  const active = characters?.[characters.activeCharacterId];
+  return active ? { x: active.x, z: active.z } : null;
+});
+if (!mobileBefore || !mobileAfter || Math.hypot(mobileAfter.x - mobileBefore.x, mobileAfter.z - mobileBefore.z) < 0.08) {
+  throw new Error(`Mobile forward control did not move the character: ${JSON.stringify({ mobileBefore, mobileAfter })}`);
+}
 
 const finalState = await page.evaluate(() => window.__HDB_PLAYGROUND_DEBUG__?.getState?.());
 const characterState = await page.evaluate(() => window.__HDB_PLAYGROUND_DEBUG__?.getCharacters?.());

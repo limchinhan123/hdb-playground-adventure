@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type PointerEvent } from 'react';
 import { BUILD_ORDER, BUILD_PIECES, CHARACTER_SPECS, resetRuntimeCharacters } from './runtime';
 import { CONTROL_LABELS, QUEST_LABELS, formatKey, useGameState } from './GameState';
 import type { BuildPieceId, ControlSlot } from './types';
@@ -221,6 +221,32 @@ export function Hud() {
     window.dispatchEvent(new Event('hdb-playground:use-action'));
   };
 
+  const pressControl = (code: string) => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true }));
+  };
+
+  const releaseControl = (code: string) => {
+    window.dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
+  };
+
+  const holdControl = (code: string) => ({
+    onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
+      event.preventDefault();
+      event.currentTarget.setPointerCapture(event.pointerId);
+      pressControl(code);
+    },
+    onPointerUp: (event: PointerEvent<HTMLButtonElement>) => {
+      event.preventDefault();
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+      releaseControl(code);
+    },
+    onPointerCancel: (event: PointerEvent<HTMLButtonElement>) => {
+      event.preventDefault();
+      releaseControl(code);
+    },
+    onLostPointerCapture: () => releaseControl(code),
+  });
+
   const selectBuildPiece = (pieceId: BuildPieceId) => {
     const piece = BUILD_PIECES[pieceId];
     if (state.inventory[pieceId] <= 0) {
@@ -333,17 +359,17 @@ export function Hud() {
         </section>
       ) : null}
 
-      <div className="virtual-stick" aria-hidden="true">
-        <span className="stick-up">▲</span>
-        <span className="stick-left">◀</span>
-        <span className="stick-center" />
-        <span className="stick-right">▶</span>
-        <span className="stick-down">▼</span>
+      <div className="virtual-stick" aria-label="Touch movement controls">
+        <button className="stick-up" type="button" aria-label="Move forward" {...holdControl(state.settings.controls.forward)}>▲</button>
+        <button className="stick-left" type="button" aria-label="Turn left" {...holdControl(state.settings.controls.turnLeft)}>◀</button>
+        <span className="stick-center" aria-hidden="true" />
+        <button className="stick-right" type="button" aria-label="Turn right" {...holdControl(state.settings.controls.turnRight)}>▶</button>
+        <button className="stick-down" type="button" aria-label="Move backward" {...holdControl(state.settings.controls.backward)}>▼</button>
       </div>
 
       <div className="action-stack">
         <button className="jump-button" type="button" aria-label="Use action" onClick={triggerAction}>★</button>
-        <button className="switch-button" type="button" onClick={() => dispatch({ type: 'switch-character' })}>☻</button>
+        <button className="switch-button" type="button" aria-label="Switch Rae and Zoe" onClick={() => dispatch({ type: 'switch-character' })}>☻</button>
       </div>
 
       <div className="build-bar" aria-label="Build inventory">
