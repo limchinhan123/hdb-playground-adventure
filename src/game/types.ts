@@ -15,7 +15,9 @@ export type NpcId =
   | 'bus-captain'
   | 'mall-guide'
   | 'zoo-ranger'
-  | 'zoo-keeper';
+  | 'zoo-keeper'
+  | 'pool-coach'
+  | 'lego-helper';
 export type PetId = 'momo' | 'biscuit';
 export type NeighborhoodActorId = NpcId | PetId;
 export type FriendshipQuestId =
@@ -36,7 +38,9 @@ export type FriendshipQuestId =
   | 'bus-safety'
   | 'great-world-welcome'
   | 'meet-zoo-ranger'
-  | 'watch-panda';
+  | 'watch-panda'
+  | 'pool-rules'
+  | 'lego-build';
 export type ZoneId =
   | 'playground'
   | 'voidDeckEdge'
@@ -48,7 +52,9 @@ export type ZoneId =
   | 'gymnastics'
   | 'busStop'
   | 'greatWorld'
-  | 'zoo';
+  | 'zoo'
+  | 'swimmingPool'
+  | 'legoShop';
 
 export type ActivityId =
   | 'ladder'
@@ -63,7 +69,9 @@ export type ActivityId =
   | 'miniTrampoline'
   | 'busRide'
   | 'mallTrain'
-  | 'zooTrail';
+  | 'zooTrail'
+  | 'swimPool'
+  | 'tigerRide';
 export type QuestId = ActivityId | 'collectStars' | 'builder';
 
 export type BuildPieceId = 'cube' | 'ramp' | 'bridge' | 'fence' | 'arch' | 'flower' | 'star' | 'flag';
@@ -82,7 +90,9 @@ export type SnapPadId =
   | 'pad-gym-stage'
   | 'pad-bus-stop'
   | 'pad-great-world'
-  | 'pad-zoo-gate';
+  | 'pad-zoo-gate'
+  | 'pad-swimming-pool'
+  | 'pad-lego-shop';
 
 export type PlayerMode = 'floor' | 'jump' | 'autoActivity' | 'swing' | 'netClimb';
 export type AnimationClip =
@@ -104,7 +114,8 @@ export type AnimationClip =
   | 'netCrawl'
   | 'netTurn'
   | 'netRelease'
-  | 'recover';
+  | 'recover'
+  | 'swim';
 
 export type ControlSlot =
   | 'forward'

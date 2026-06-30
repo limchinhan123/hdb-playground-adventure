@@ -4,7 +4,7 @@ import { CONTROL_LABELS, QUEST_LABELS, formatKey, useGameState } from './GameSta
 import type { BuildPieceId, ControlSlot } from './types';
 
 const activityQuests = ['slide', 'net', 'builder'] as const;
-const stickerTotal = 73;
+const stickerTotal = 80;
 
 const pieceUnlocks: Record<BuildPieceId, string> = {
   cube: 'Jump, then collect Slide Star for more cubes.',
@@ -145,15 +145,19 @@ export function Hud() {
   const greatWorldDone = greatWorldProgress >= 2;
   const zooProgress = Number(state.friendship.completed.includes('meet-zoo-ranger'))
     + Number(state.friendship.completed.includes('watch-panda'))
-    + Number(state.collected.includes('zooTrail'));
-  const zooDone = zooProgress >= 3;
+    + Number(state.collected.includes('zooTrail'))
+    + Number(state.collected.includes('tigerRide'));
+  const zooDone = zooProgress >= 4;
+  const poolProgress = Number(state.friendship.completed.includes('pool-rules')) + Number(state.collected.includes('swimPool'));
+  const poolDone = poolProgress >= 2;
+  const legoDone = state.friendship.completed.includes('lego-build');
   const stickerBreakdown = [
-    { label: 'Play activities', count: activityCount, total: 13 },
-    { label: 'Collect floating stars', count: state.collectedStars.length, total: 14 },
-    { label: 'Place toy builds', count: placedBuilds.length, total: 15 },
+    { label: 'Play activities', count: activityCount, total: 15 },
+    { label: 'Collect floating stars', count: state.collectedStars.length, total: 17 },
+    { label: 'Place toy builds', count: placedBuilds.length, total: 17 },
     { label: 'Use different block types', count: uniquePieces, total: 8 },
     { label: 'First build badge', count: state.collected.includes('builder') ? 1 : 0, total: 1 },
-    { label: 'Friendship errands', count: friendshipCount, total: 18 },
+    { label: 'Friendship errands', count: friendshipCount, total: 20 },
     { label: 'Pet hearts', count: petHeartCount, total: 2 },
   ];
 
@@ -206,7 +210,9 @@ export function Hud() {
     { id: 'gymnastics', icon: '★', label: 'Try gymnastics class', done: gymnasticsDone, progress: gymnasticsProgress, total: 4 },
     { id: 'bus', icon: '▰', label: 'Ride the moving bus', done: busDone, progress: busProgress, total: 2 },
     { id: 'great-world', icon: '○', label: 'Ride Great World train', done: greatWorldDone, progress: greatWorldProgress, total: 2 },
-    { id: 'zoo', icon: '✿', label: 'Visit the zoo', done: zooDone, progress: zooProgress, total: 3 },
+    { id: 'zoo', icon: '✿', label: 'Visit the zoo', done: zooDone, progress: zooProgress, total: 4 },
+    { id: 'pool', icon: '≈', label: 'Swim at the pool', done: poolDone, progress: poolProgress, total: 2 },
+    { id: 'lego', icon: '▧', label: 'Visit Lego shop', done: legoDone, progress: legoDone ? 1 : 0, total: 1 },
   ];
   const completedQuestRows = allQuestRows.filter((row) => row.done).length;
   const nextQuest = allQuestRows.find((row) => !row.done) ?? allQuestRows[0];
@@ -283,6 +289,8 @@ export function Hud() {
             <span className={busDone ? 'done' : ''}>Moving Bus</span>
             <span className={greatWorldDone ? 'done' : ''}>Great World Train</span>
             <span className={zooDone ? 'done' : ''}>Zoo</span>
+            <span className={poolDone ? 'done' : ''}>Swimming Pool</span>
+            <span className={legoDone ? 'done' : ''}>Lego Shop</span>
           </div>
           <ol>
             <li>Go to the rope net and press the pink star to unlock Arch.</li>
@@ -296,7 +304,9 @@ export function Hud() {
             <li>Visit the gymnastics school next door: warm up, balance, tumble, and bounce safely.</li>
             <li>Follow the east road to the bus stop, ask the Bus Captain, then press the pink star to ride the moving bus.</li>
             <li>At Great World, find the mall train station and ride the train around its big circle.</li>
-            <li>Keep walking to the zoo, meet the ranger, watch the panda, and try the safari walk.</li>
+            <li>Keep walking to the zoo, meet the ranger, watch the panda, try the safari walk, and ride the safe tiger safari.</li>
+            <li>At the swimming pool, listen to Pool Coach, then press the pink star to swim.</li>
+            <li>Visit the Lego shop and build a colorful set with Lego Helper.</li>
           </ol>
           <button className="map-route-button" type="button" onClick={() => dispatch({ type: 'toggle-trail' })}>
             {state.trailEnabled ? 'Hide glowing guide rings' : 'Show glowing guide rings'}

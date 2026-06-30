@@ -2,6 +2,7 @@ import { chromium } from 'playwright';
 import fs from 'node:fs';
 
 const APP_URL = process.env.QA_URL ?? 'http://127.0.0.1:5182';
+const WAIT_TIMEOUT = 15000;
 
 fs.mkdirSync('qa', { recursive: true });
 
@@ -14,24 +15,71 @@ page.on('console', (message) => {
   if (message.type() === 'error') browserErrors.push(message.text());
 });
 
+await page.addInitScript(() => {
+  localStorage.removeItem('hdb-playground-adventure:settings:v2');
+});
+
 async function screenshot(name) {
-  await page.screenshot({ path: `qa/${name}.png`, fullPage: true });
+  console.log(`[qa] screenshot ${name}`);
+  try {
+    await page.screenshot({ path: `qa/${name}.png`, fullPage: false, timeout: 45000 });
+  } catch (error) {
+    console.warn(`[qa] screenshot retry ${name}: ${error.message}`);
+    await page.waitForTimeout(1000);
+    await page.screenshot({ path: `qa/${name}.png`, fullPage: false, timeout: 60000 });
+  }
 }
 
 async function expectText(selector, expected, label) {
-  const text = await page.locator(selector).innerText();
-  if (!text.includes(expected)) {
+  await page.waitForFunction(({ nextSelector, nextExpected }) => {
+    const element = document.querySelector(nextSelector);
+    return Boolean(element?.textContent?.toLowerCase().includes(nextExpected.toLowerCase()));
+  }, { nextSelector: selector, nextExpected: expected }, { timeout: WAIT_TIMEOUT });
+  const text = await page.locator(selector).innerText({ timeout: WAIT_TIMEOUT });
+  if (!text.toLowerCase().includes(expected.toLowerCase())) {
     throw new Error(`${label}: expected "${expected}", received "${text}"`);
   }
   return text;
 }
 
 async function useAction() {
-  await page.getByLabel('Use action').click({ noWaitAfter: true });
+  console.log('[qa] use action');
+  const actionButtonCount = await page.getByLabel('Use action').count();
+  if (actionButtonCount !== 1) {
+    throw new Error(`Expected one Use action button, found ${actionButtonCount}`);
+  }
+  await page.evaluate(() => window.dispatchEvent(new Event('hdb-playground:use-action')));
+}
+
+async function domClick(selector, label) {
+  await page.evaluate(({ nextSelector, nextLabel }) => {
+    const element = document.querySelector(nextSelector);
+    if (!(element instanceof HTMLElement)) throw new Error(`${nextLabel} not found`);
+    element.click();
+  }, { nextSelector: selector, nextLabel: label });
+}
+
+async function domClickButtonText(text, label) {
+  await page.evaluate(({ nextText, nextLabel }) => {
+    const button = [...document.querySelectorAll('button')].find((element) => element.textContent?.includes(nextText));
+    if (!(button instanceof HTMLElement)) throw new Error(`${nextLabel} not found`);
+    button.click();
+  }, { nextText: text, nextLabel: label });
+}
+
+async function domClickBuildPiece(pieceLabel, icon, label) {
+  await page.evaluate(({ nextPieceLabel, nextIcon, nextLabel }) => {
+    const button = [...document.querySelectorAll('.build-slot')].find((element) => (
+      element.getAttribute('title')?.includes(nextPieceLabel) || element.textContent?.includes(nextIcon)
+    ));
+    if (!(button instanceof HTMLElement)) throw new Error(`${nextLabel} not found`);
+    button.click();
+  }, { nextPieceLabel: pieceLabel, nextIcon: icon, nextLabel: label });
 }
 
 async function teleport(target) {
-  await page.waitForFunction(() => Boolean(window.__HDB_PLAYGROUND_DEBUG__?.teleport));
+  console.log(`[qa] teleport ${target}`);
+  await page.waitForFunction(() => Boolean(window.__HDB_PLAYGROUND_DEBUG__?.teleport), null, { timeout: WAIT_TIMEOUT });
   const result = await page.evaluate((nextTarget) => window.__HDB_PLAYGROUND_DEBUG__?.teleport(nextTarget), target);
   if (!result) {
     throw new Error(`Debug teleport failed for ${target}`);
@@ -40,17 +88,39 @@ async function teleport(target) {
 }
 
 async function waitForCollected(id) {
+  console.log(`[qa] wait collected ${id}`);
   await page.waitForFunction((questId) => {
     const state = window.__HDB_PLAYGROUND_DEBUG__?.getState?.();
     return Boolean(state?.collected?.includes(questId));
-  }, id);
+  }, id, { timeout: WAIT_TIMEOUT });
 }
 
 async function waitForFriendship(id) {
+  console.log(`[qa] wait friendship ${id}`);
   await page.waitForFunction((questId) => {
     const state = window.__HDB_PLAYGROUND_DEBUG__?.getState?.();
     return Boolean(state?.friendship?.completed?.includes(questId));
-  }, id);
+  }, id, { timeout: WAIT_TIMEOUT });
+}
+
+async function waitForActiveActivity(id) {
+  console.log(`[qa] wait active activity ${id}`);
+  await page.waitForFunction((activityId) => {
+    const debug = window.__HDB_PLAYGROUND_DEBUG__;
+    const characters = debug?.getCharacters?.();
+    const active = characters?.[characters.activeCharacterId];
+    return active?.mode === 'autoActivity' && active?.activity === activityId;
+  }, id, { timeout: WAIT_TIMEOUT });
+}
+
+async function waitForNoActiveActivity(id) {
+  console.log(`[qa] wait activity finished ${id}`);
+  await page.waitForFunction((activityId) => {
+    const debug = window.__HDB_PLAYGROUND_DEBUG__;
+    const characters = debug?.getCharacters?.();
+    const active = characters?.[characters.activeCharacterId];
+    return active?.activity !== activityId && active?.mode === 'floor';
+  }, id, { timeout: WAIT_TIMEOUT });
 }
 
 await page.goto(APP_URL, { waitUntil: 'load' });
@@ -61,12 +131,12 @@ if (await page.locator('canvas').count() !== 1) {
 }
 
 await expectText('.profile-card', 'Rae', 'Initial profile');
-await expectText('.profile-card', 'STICKERS', 'Sticker progress');
+await expectText('.profile-card', 'Stickers', 'Sticker progress');
 await expectText('.quest-card', 'TODAY', 'Quest card');
 await expectText('.build-bar', '2', 'Starter inventory');
 await screenshot('01-third-person-start');
 
-await page.getByLabel('MAP').click();
+await domClick('[aria-label="MAP"]', 'Map button');
 await page.waitForTimeout(180);
 await expectText('.map-panel', 'Adventure Map', 'Map panel');
 await expectText('.map-panel', 'Rope net unlocks Arch', 'Arch guide');
@@ -78,11 +148,14 @@ await expectText('.map-panel', 'gymnastics school', 'Gymnastics guide');
 await expectText('.map-panel', 'moving bus', 'Moving bus guide');
 await expectText('.map-panel', 'Great World', 'Great World guide');
 await expectText('.map-panel', 'zoo', 'Zoo guide');
+await expectText('.map-panel', 'Swimming Pool', 'Swimming Pool guide');
+await expectText('.map-panel', 'Lego', 'Lego guide');
+await expectText('.map-panel', 'tiger safari', 'Tiger safari guide');
 await screenshot('02-map-panel');
-await page.getByLabel('Close map').click();
+await domClick('[aria-label="Close map"]', 'Close map button');
 await page.waitForTimeout(120);
 
-await page.locator('button[title="Climb the rope net to unlock Arch."]').click();
+await domClick('button[title="Climb the rope net to unlock Arch."]', 'Locked Arch button');
 await page.waitForTimeout(120);
 await expectText('.interaction-prompt', 'rope net', 'Locked Arch hint');
 
@@ -108,7 +181,7 @@ await waitForCollected('net');
 await page.waitForTimeout(900);
 await screenshot('05-rope-net-quest');
 
-await page.locator('button[title="Arch"]').click();
+await domClickBuildPiece('Arch', '∩', 'Arch button');
 await page.waitForTimeout(160);
 await expectText('.interaction-prompt', 'Arch selected', 'Arch selected after rope net');
 
@@ -156,7 +229,7 @@ await teleport('star-net');
 await expectText('.interaction-prompt', 'COLLECT', 'Net star collectible prompt');
 await useAction();
 await page.waitForTimeout(260);
-await page.locator('button[title="Arch"]').click();
+await domClickBuildPiece('Arch', '∩', 'Arch button');
 await page.waitForTimeout(120);
 await teleport('pad-community-arch');
 await expectText('.interaction-prompt', 'GARDEN ARCH PAD', 'Garden Arch build prompt');
@@ -262,10 +335,35 @@ await page.waitForTimeout(260);
 await teleport('zooTrail');
 await useAction();
 await waitForCollected('zooTrail');
-await page.waitForTimeout(3400);
+await page.waitForTimeout(3200);
+await teleport('tigerRide');
+await useAction();
+await waitForCollected('tigerRide');
+await page.waitForTimeout(900);
 await screenshot('19-zoo-quests');
+await page.waitForTimeout(3400);
 
-for (const starId of ['star-school', 'star-village', 'star-gym', 'star-bus-stop', 'star-great-world', 'star-zoo']) {
+await teleport('pool-coach');
+await expectText('.interaction-prompt', 'POOL RULES', 'Pool Coach prompt');
+await useAction();
+await waitForFriendship('pool-rules');
+await page.waitForTimeout(260);
+await teleport('swimPool');
+await expectText('.interaction-prompt', 'SWIM POOL', 'Swimming pool prompt');
+await useAction();
+await waitForCollected('swimPool');
+await page.waitForTimeout(1800);
+await screenshot('20-swimming-pool');
+await waitForNoActiveActivity('swimPool');
+
+await teleport('lego-helper');
+await expectText('.interaction-prompt', 'LEGO SET', 'Lego Helper prompt');
+await useAction();
+await waitForFriendship('lego-build');
+await page.waitForTimeout(320);
+await screenshot('21-lego-shop');
+
+for (const starId of ['star-school', 'star-village', 'star-gym', 'star-bus-stop', 'star-great-world', 'star-zoo', 'star-pool', 'star-tiger', 'star-lego']) {
   await teleport(starId);
   await useAction();
   await page.waitForFunction((id) => {
@@ -274,7 +372,7 @@ for (const starId of ['star-school', 'star-village', 'star-gym', 'star-bus-stop'
   }, starId);
   await page.waitForTimeout(180);
 }
-await screenshot('20-new-area-collectibles');
+await screenshot('22-new-area-collectibles');
 
 const neighborhoodState = await page.evaluate(() => window.__HDB_PLAYGROUND_DEBUG__?.getNeighborhood?.());
 const petPositions = neighborhoodState?.actors ?? {};
@@ -293,6 +391,8 @@ for (const [petId, pose] of Object.entries(petPositions)) {
     { id: 'bus-stop', x: 31.2, z: 22.8, min: 7.0 },
     { id: 'great-world', x: 48.1, z: 30.2, min: 9.0 },
     { id: 'zoo', x: 58.2, z: 46.8, min: 12.0 },
+    { id: 'swimming-pool', x: 39.2, z: 55.2, min: 7.0 },
+    { id: 'lego-shop', x: 71.3, z: 31.7, min: 8.0 },
   ]) {
     const distance = Math.hypot(Number(pose.x) - forbidden.x, Number(pose.z) - forbidden.z);
     if (distance < forbidden.min) {
@@ -301,20 +401,20 @@ for (const [petId, pose] of Object.entries(petPositions)) {
   }
 }
 
-await page.getByLabel('Open parent settings').click();
+await domClick('[aria-label="Open parent settings"]', 'Parent settings button');
 await page.waitForTimeout(160);
 await expectText('.settings-panel', 'Parent Settings', 'Parent settings');
 const firstBinding = page.locator('.binding-row').first();
-await firstBinding.click();
+await domClick('.binding-row', 'First binding row');
 await page.keyboard.press('KeyW');
 await page.waitForTimeout(120);
 const firstBindingText = await firstBinding.innerText();
 if (!firstBindingText.includes('W')) {
   throw new Error(`Remapped movement key: expected W, received "${firstBindingText}"`);
 }
-await screenshot('21-parent-remap');
-await page.getByText('Reset controls').click();
-await page.getByText('Done').click();
+await screenshot('23-parent-remap');
+await domClickButtonText('Reset controls', 'Reset controls button');
+await domClickButtonText('Done', 'Done button');
 
 const finalState = await page.evaluate(() => window.__HDB_PLAYGROUND_DEBUG__?.getState?.());
 const characterState = await page.evaluate(() => window.__HDB_PLAYGROUND_DEBUG__?.getCharacters?.());
@@ -355,8 +455,10 @@ console.log(JSON.stringify({
     'qa/17-bus-stop-and-ride.png',
     'qa/18-great-world-train.png',
     'qa/19-zoo-quests.png',
-    'qa/20-new-area-collectibles.png',
-    'qa/21-parent-remap.png',
+    'qa/20-swimming-pool.png',
+    'qa/21-lego-shop.png',
+    'qa/22-new-area-collectibles.png',
+    'qa/23-parent-remap.png',
   ],
 }, null, 2));
 

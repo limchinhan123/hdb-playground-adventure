@@ -4,6 +4,8 @@
 
 ![HDB Playground Adventure hero](docs/screenshots/01-third-person-start.png)
 
+![Gameplay tour](docs/screenshots/gameplay-tour.gif)
+
 ## What This Is
 
 HDB Playground Adventure is a polished Three.js playground game built around two switchable child characters, Rae and Zoe. It started as a playground prototype and has grown into a bright local-neighborhood sandbox with quests, collectibles, rideable vehicles, and a clean child-friendly control scheme.
@@ -15,9 +17,36 @@ The style is intentionally cute and toy-like. It is not trying to be photorealis
 - **Switchable Rae and Zoe**: press `Tab` to swap who you control while the other follows nearby.
 - **Playground hub**: slides, swings, rope net, climbing wall, ladder, build pads, and sticker rewards.
 - **Adventure loop**: complete quests, collect stars, unlock toy blocks, place safe snap-build pieces, and grow the sticker book.
-- **Expanded HDB neighborhood**: sheltered walkway, garden, benches, NPCs, playground pets, Sheng Xiong, Koufu, Sparkle Tots, Holland Village, gymnastics school, Great World, bus stop, and zoo.
-- **Rideable vehicles**: Rae and Zoe can board the bus and ride the Great World train loop.
+- **Expanded HDB neighborhood**: sheltered walkway, garden, benches, NPCs, playground pets, Sheng Xiong, Koufu, Sparkle Tots, Holland Village, gymnastics school, Great World, bus stop, zoo, swimming pool, and Lego shop.
+- **Rideable vehicles and toy rides**: Rae and Zoe can board the bus, ride the Great World train loop, swim end-to-end at the pool, and try a safe tiger safari ride at the zoo.
 - **Parent settings**: remappable keys, comfort camera, ambient sound toggle, reset progress, and a privacy-safe normal build.
+
+## Tool Stack
+
+This is a browser-first Three.js game.
+
+- **App framework**: React + TypeScript
+- **Build tooling**: Vite
+- **3D renderer**: Three.js through `@react-three/fiber`
+- **3D helpers**: `@react-three/drei` for HTML labels and scene helpers
+- **World modeling**: procedurally modeled in code with Three.js primitives, reusable React scene components, rounded boxes, spheres, capsules, torus meshes, paths, labels, Catmull-Rom ride curves, and simple material palettes
+- **Animation and movement**: custom TypeScript character controller, activity anchors, curve-following rides, companion-follow behavior, and toy-style procedural limb animation
+- **QA**: Playwright browser automation, screenshot capture, privacy verifier, and production build checks
+- **README media**: QA screenshots plus Pillow-generated GIF previews
+
+No external avatar service, child photo asset, or private `.glb` model is required for the public build. The cute toy-world characters and environment are generated directly from source code.
+
+## Public Sharing And Trademarks
+
+This is a personal family game and educational fan project. It is not affiliated with, endorsed by, or sponsored by any third-party brand, venue, school, or platform referenced in the game or README.
+
+Third-party names such as Three.js, React, Vite, Vercel, GitHub, Lego, Sparkle Tots, Holland Village, Great World, Sheng Xiong, Koufu, and local Singapore place references belong to their respective owners. They are used descriptively to explain the tool stack or the child-friendly places that inspired this toy-world build.
+
+## GIF Preview
+
+| Gameplay Tour | Neighborhood Tour |
+| --- | --- |
+| ![Gameplay tour](docs/screenshots/gameplay-tour.gif) | ![Neighborhood tour](docs/screenshots/neighborhood-tour.gif) |
 
 ## Screenshots
 
@@ -33,7 +62,11 @@ The style is intentionally cute and toy-like. It is not trying to be photorealis
 
 | Safe Snap Building | Collectible Stars | Parent Controls |
 | --- | --- | --- |
-| ![Snap build arch](docs/screenshots/07-snap-build-arch.png) | ![Star collectible](docs/screenshots/08-star-collectible.png) | ![Parent remap](docs/screenshots/21-parent-remap.png) |
+| ![Snap build arch](docs/screenshots/07-snap-build-arch.png) | ![Star collectible](docs/screenshots/08-star-collectible.png) | ![Parent remap](docs/screenshots/23-parent-remap.png) |
+
+| Human Friend Quest | Pet Quest | Garden Arch Quest |
+| --- | --- | --- |
+| ![Neighborhood human quest](docs/screenshots/09-neighborhood-human-quest.png) | ![Neighborhood pet quest](docs/screenshots/10-neighborhood-pet-quest.png) | ![Garden arch quest](docs/screenshots/11-garden-arch-build-quest.png) |
 
 ### Neighborhood Expansion
 
@@ -43,22 +76,37 @@ The style is intentionally cute and toy-like. It is not trying to be photorealis
 
 | Holland Village | Gymnastics School | New Collectibles |
 | --- | --- | --- |
-| ![Holland Village](docs/screenshots/15-holland-village.png) | ![Gymnastics school](docs/screenshots/16-gymnastics-school.png) | ![New area collectibles](docs/screenshots/20-new-area-collectibles.png) |
+| ![Holland Village](docs/screenshots/15-holland-village.png) | ![Gymnastics school](docs/screenshots/16-gymnastics-school.png) | ![New area collectibles](docs/screenshots/22-new-area-collectibles.png) |
 
-### Rides And Zoo
+### Rides, Zoo, Pool, And Lego
 
 | Bus Ride | Great World Train | Zoo Quests |
 | --- | --- | --- |
 | ![Bus stop and ride](docs/screenshots/17-bus-stop-and-ride.png) | ![Great World train](docs/screenshots/18-great-world-train.png) | ![Zoo quests](docs/screenshots/19-zoo-quests.png) |
 
+| Swimming Pool | Lego Shop | Sticker And Build Progress |
+| --- | --- | --- |
+| ![Swimming pool](docs/screenshots/20-swimming-pool.png) | ![Lego shop](docs/screenshots/21-lego-shop.png) | ![New area collectibles](docs/screenshots/22-new-area-collectibles.png) |
+
 ## Gameplay Loop
 
 1. Pick Rae or Zoe.
 2. Follow the quest card or explore freely.
-3. Play on equipment, talk to NPCs, shop, eat, ride, and visit new places.
+3. Play on equipment, talk to NPCs, shop, eat, swim end-to-end, ride, and visit new places.
 4. Collect stars and sticker progress.
 5. Earn rounded toy blocks.
 6. Place blocks only on safe snap pads so the world stays child-friendly and never breaks routes.
+
+## World Tour
+
+- **Hope Playground**: slides, ladder, rope net, swings, climbing wall, tunnel, sticker stars, and snap-building.
+- **HDB garden loop**: sheltered walkway, benches, noticeboard, planters, neighbors, butterflies, and playground-only pets.
+- **Sheng Xiong and Koufu**: grocery shopping, cashier visit, Rae's udon and chicken rice, and tray return.
+- **Sparkle Tots and Holland Village**: school check-in, classroom story time, and a landmark walk.
+- **Gymnastics school**: warm-up, balance beam, tumble mat, and mini trampoline.
+- **Great World and transit**: moving bus ride and a mall train loop.
+- **Zoo**: panda, giraffe, quiet lion lookout, safe tiger safari ride, and zoo stars.
+- **Swimming pool and Lego shop**: Pool Coach safety prompt, longer end-to-end swim lap, Lego Helper, and colorful brick rewards.
 
 ## Controls
 

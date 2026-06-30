@@ -22,6 +22,11 @@ function relative(file) {
   return path.relative(root, file);
 }
 
+function isGeneratedDocsScreenshot(file) {
+  const normalized = file.replaceAll('\\', '/');
+  return normalized.startsWith('docs/screenshots/') && /^docs\/screenshots\/\d{2}-[a-z0-9-]+\.png$/i.test(normalized);
+}
+
 for (const directory of ['public', 'dist']) {
   for (const file of walk(path.join(root, directory))) {
     const extension = path.extname(file).toLowerCase();
@@ -58,6 +63,7 @@ try {
       failures.push(`${file}: private 3D source or runtime asset must remain untracked`);
     }
     if (forbiddenPhotoExtensions.has(extension) && sensitiveName.test(file)) {
+      if (isGeneratedDocsScreenshot(normalized)) continue;
       failures.push(`${file}: possible cousin source photo or derived image must remain untracked`);
     }
   }

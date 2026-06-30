@@ -10,6 +10,7 @@ import {
   MALL_TRAIN_CENTER,
   MALL_TRAIN_RADIUS,
   SNAP_PADS,
+  TIGER_RIDE_POINTS,
   runtimeCharacters,
 } from './runtime';
 import type { BuildPieceId, CharacterId } from './types';
@@ -971,6 +972,55 @@ function GreatWorldMall() {
   );
 }
 
+function LegoBrickStack({ position, colors }: { position: [number, number, number]; colors: string[] }) {
+  return (
+    <group position={position}>
+      {colors.map((color, index) => (
+        <group key={`${color}-${index}`} position={[0, index * 0.22, 0]}>
+          <SoftBox position={[0, 0.12, 0]} scale={[0.82, 0.2, 0.52]} color={color} radius={0.055} />
+          {[-0.24, 0, 0.24].map((x) => (
+            <mesh key={x} position={[x, 0.24, -0.12]} castShadow>
+              <cylinderGeometry args={[0.065, 0.065, 0.035, 14]} />
+              <meshStandardMaterial color={color} roughness={0.58} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+}
+
+function LegoShop() {
+  return (
+    <group position={[71.3, 0, 31.7]} rotation={[0, -0.08, 0]}>
+      <SoftBox position={[0, 0.035, 0]} scale={[8.8, 0.08, 5.8]} color="#fff4df" radius={0.2} />
+      <SoftBox position={[0, 1.55, 1.4]} scale={[7.3, 3.0, 1.48]} color="#fff9ef" radius={0.18} />
+      <SoftBox position={[0, 3.18, 1.28]} scale={[7.7, 0.34, 1.72]} color="#ffcf3d" radius={0.18} />
+      <SoftBox position={[0, 3.43, 1.2]} scale={[7.95, 0.1, 1.92]} color="#f45445" radius={0.12} />
+      <WorldLabel position={[0, 3.86, 0.12]} tone="orange">LEGO SHOP</WorldLabel>
+      {[-2.9, -1.45, 0, 1.45, 2.9].map((x, index) => (
+        <SoftBox key={x} position={[x, 1.5, 0.68]} scale={[0.9, 0.62, 0.08]} color={index % 2 ? '#78d2ff' : '#ffe05b'} radius={0.04} cast={false} />
+      ))}
+      {[
+        [-2.8, 0, -1.05, ['#f45445', '#78d2ff', '#ffe05b']],
+        [-1.35, 0, -1.25, ['#95e06c', '#ff8bc7', '#b491ff']],
+        [0.1, 0, -1.08, ['#ffb15b', '#71d8ef', '#f45445']],
+        [1.55, 0, -1.25, ['#ffe05b', '#95e06c', '#78d2ff']],
+        [2.95, 0, -1.0, ['#b491ff', '#ff8bc7', '#ffb15b']],
+      ].map(([x, y, z, colors]) => (
+        <LegoBrickStack key={`${x}-${z}`} position={[x as number, y as number, z as number]} colors={colors as string[]} />
+      ))}
+      <group position={[0.25, 0, -2.1]}>
+        <SoftBox position={[0, 0.38, 0]} scale={[2.45, 0.42, 0.92]} color="#d9fff0" radius={0.12} />
+        <LegoBrickStack position={[-0.62, 0.45, -0.05]} colors={['#78d2ff', '#ffe05b']} />
+        <LegoBrickStack position={[0.56, 0.45, -0.05]} colors={['#f45445', '#95e06c']} />
+      </group>
+      <SoftBox position={[72.4 - 71.3, 0.04, 33.45 - 31.7]} scale={[1.58, 0.05, 1.58]} color="#fff8c9" radius={0.14} cast={false} />
+      <WorldLabel position={[2.5, 1.22, -2.3]} tone="cream">BRICK BUILD TABLE</WorldLabel>
+    </group>
+  );
+}
+
 function ZooFence({ width, depth }: { width: number; depth: number }) {
   const posts: Array<[number, number, number]> = [];
   for (let x = -width / 2; x <= width / 2 + 0.01; x += 0.72) {
@@ -990,7 +1040,7 @@ function ZooFence({ width, depth }: { width: number; depth: number }) {
   );
 }
 
-function ZooAnimal({ kind, position }: { kind: 'panda' | 'giraffe' | 'lion'; position: [number, number, number] }) {
+function ZooAnimal({ kind, position }: { kind: 'panda' | 'giraffe' | 'lion' | 'tiger'; position: [number, number, number] }) {
   if (kind === 'giraffe') {
     return (
       <group position={position}>
@@ -1030,6 +1080,33 @@ function ZooAnimal({ kind, position }: { kind: 'panda' | 'giraffe' | 'lion'; pos
       </group>
     );
   }
+  if (kind === 'tiger') {
+    return (
+      <group position={position}>
+        <mesh position={[0, 0.42, 0]} scale={[1.28, 0.66, 0.72]} castShadow>
+          <sphereGeometry args={[0.28, 18, 12]} />
+          <meshStandardMaterial color="#ff9f35" roughness={0.78} />
+        </mesh>
+        <mesh position={[0.34, 0.58, -0.12]} castShadow>
+          <sphereGeometry args={[0.21, 18, 12]} />
+          <meshStandardMaterial color="#ff9f35" roughness={0.78} />
+        </mesh>
+        {[[-0.22, 0.56, -0.12], [0.0, 0.66, 0.12], [0.22, 0.54, -0.08]].map((stripe, index) => (
+          <SoftBox key={index} position={stripe as [number, number, number]} scale={[0.05, 0.28, 0.05]} color="#17100e" radius={0.02} />
+        ))}
+        {[-0.08, 0.08].map((x) => (
+          <mesh key={x} position={[0.43 + x, 0.63, -0.27]} castShadow>
+            <sphereGeometry args={[0.026, 10, 8]} />
+            <meshStandardMaterial color="#17100e" roughness={0.28} />
+          </mesh>
+        ))}
+        <mesh position={[0.5, 0.56, -0.31]} castShadow>
+          <sphereGeometry args={[0.035, 10, 8]} />
+          <meshStandardMaterial color="#fff6df" roughness={0.62} />
+        </mesh>
+      </group>
+    );
+  }
   return (
     <group position={position}>
       <mesh position={[0, 0.44, 0]} scale={[1.2, 0.76, 0.72]} castShadow>
@@ -1053,13 +1130,70 @@ function ZooAnimal({ kind, position }: { kind: 'panda' | 'giraffe' | 'lion'; pos
   );
 }
 
+function ToyTigerRide() {
+  const group = useRef<Group>(null);
+  const { state } = useGameState();
+  const route = useMemo(() => new CatmullRomCurve3(TIGER_RIDE_POINTS, true), []);
+  const active = runtimeCharacters[state.activeCharacterId];
+  const riding = active.mode === 'autoActivity' && active.activity === 'tigerRide';
+
+  useFrame(({ clock }) => {
+    if (!group.current) return;
+    if (riding) {
+      group.current.position.set(active.x, 0.2, active.z);
+      group.current.rotation.y = active.yaw;
+      return;
+    }
+    const progress = (clock.getElapsedTime() * 0.075) % 1;
+    const point = route.getPointAt(progress);
+    const tangent = route.getTangentAt(progress);
+    group.current.position.set(point.x, 0.2, point.z);
+    group.current.rotation.y = Math.atan2(tangent.x, tangent.z);
+  });
+
+  return (
+    <group ref={group}>
+      <mesh position={[0, 0.42, 0]} scale={[1.7, 0.72, 0.82]} castShadow receiveShadow>
+        <sphereGeometry args={[0.32, 22, 14]} />
+        <meshStandardMaterial color="#ff9f35" roughness={0.76} />
+      </mesh>
+      <mesh position={[0.62, 0.55, -0.06]} scale={[1, 0.92, 0.86]} castShadow>
+        <sphereGeometry args={[0.24, 20, 14]} />
+        <meshStandardMaterial color="#ff9f35" roughness={0.76} />
+      </mesh>
+      {[-0.38, -0.12, 0.16, 0.42].map((x, index) => (
+        <SoftBox key={x} position={[x, 0.68, index % 2 ? 0.18 : -0.18]} scale={[0.06, 0.38, 0.05]} color="#17100e" radius={0.02} />
+      ))}
+      {[-0.12, 0.12].map((x) => (
+        <mesh key={x} position={[0.72 + x, 0.64, -0.29]} castShadow>
+          <sphereGeometry args={[0.03, 12, 8]} />
+          <meshStandardMaterial color="#17100e" roughness={0.22} />
+        </mesh>
+      ))}
+      <SoftBox position={[0.0, 0.82, -0.02]} scale={[0.86, 0.16, 0.56]} color="#fff6df" radius={0.08} />
+      <SoftBox position={[0.0, 0.9, -0.02]} scale={[0.72, 0.08, 0.44]} color="#ff6d74" radius={0.06} />
+      <mesh position={[-0.82, 0.45, 0.12]} rotation={[0.35, 0, -0.7]} castShadow>
+        <torusGeometry args={[0.28, 0.04, 8, 28, Math.PI]} />
+        <meshStandardMaterial color="#ff9f35" roughness={0.76} />
+      </mesh>
+      {riding ? (
+        <>
+          <RidePassenger id={state.activeCharacterId} position={[-0.18, 1.04, -0.02]} />
+          <RidePassenger id={otherCharacterId(state.activeCharacterId)} position={[0.32, 1.02, -0.02]} />
+        </>
+      ) : null}
+    </group>
+  );
+}
+
 function ZooPark() {
   return (
     <group position={[58.2, 0, 46.8]} rotation={[0, 0.04, 0]}>
-      <SoftBox position={[0, 0.035, 0]} scale={[11.3, 0.08, 9.2]} color="#dff7c7" radius={0.2} />
+      <SoftBox position={[1.8, 0.035, 0.35]} scale={[17.4, 0.08, 11.6]} color="#dff7c7" radius={0.2} />
       <SoftBox position={[-3.15, 0.12, -3.25]} scale={[3.3, 0.1, 2.15]} color="#fff6df" radius={0.18} cast={false} />
       <SoftBox position={[2.8, 0.12, -2.9]} scale={[3.4, 0.1, 2.3]} color="#d9fff0" radius={0.18} cast={false} />
       <SoftBox position={[1.6, 0.12, 2.35]} scale={[4.5, 0.1, 2.4]} color="#ffe9a8" radius={0.18} cast={false} />
+      <SoftBox position={[6.85, 0.12, 3.45]} scale={[4.2, 0.1, 2.3]} color="#fff1a8" radius={0.18} cast={false} />
       <group position={[-3.15, 0, -3.25]}>
         <ZooFence width={3.2} depth={2.2} />
         <ZooAnimal kind="panda" position={[0.1, 0, 0.05]} />
@@ -1075,6 +1209,23 @@ function ZooPark() {
         <ZooAnimal kind="lion" position={[-0.45, 0, -0.05]} />
         <WorldLabel position={[0, 1.2, -1.4]} tone="cream">QUIET LION LOOKOUT</WorldLabel>
       </group>
+      <group position={[6.85, 0, 3.45]}>
+        <ZooFence width={4.0} depth={2.2} />
+        <ZooAnimal kind="tiger" position={[-0.42, 0, -0.02]} />
+        <WorldLabel position={[0, 1.2, -1.36]} tone="cream">TIGER LOOKOUT</WorldLabel>
+      </group>
+      {TIGER_RIDE_POINTS.map((point, index) => (
+        <SoftBox
+          key={`tiger-ride-point-${index}`}
+          position={[point.x - 58.2, 0.08, point.z - 46.8]}
+          scale={[0.72, 0.08, 0.36]}
+          color={index % 2 ? '#ffcf80' : '#fff6df'}
+          radius={0.08}
+          rotation={[0, index * 0.55, 0]}
+          cast={false}
+        />
+      ))}
+      <WorldLabel position={[7.5, 1.18, 1.25]} tone="orange">SAFE TIGER SAFARI RIDE</WorldLabel>
       <SoftBox position={[-4.55, 1.18, -4.28]} scale={[0.36, 2.26, 0.32]} color="#ff8a35" radius={0.08} />
       <SoftBox position={[-2.2, 1.18, -4.28]} scale={[0.36, 2.26, 0.32]} color="#ff8a35" radius={0.08} />
       <mesh position={[-3.38, 2.24, -4.28]} rotation={[0, Math.PI / 2, 0]} castShadow>
@@ -1090,9 +1241,54 @@ function ZooPark() {
         [-4.5, 0, 3.4],
         [5.0, 0, -0.6],
         [4.3, 0, 3.6],
+        [8.4, 0, 0.2],
+        [9.1, 0, 4.7],
       ].map((position, index) => (
         <Tree key={`zoo-tree-${index}`} position={position as [number, number, number]} scale={0.74 + index * 0.04} color={index % 2 ? '#75d23d' : palette.green} />
       ))}
+    </group>
+  );
+}
+
+function SwimmingPool() {
+  return (
+    <group position={[39.2, 0, 55.2]} rotation={[0, -0.12, 0]}>
+      <SoftBox position={[0, 0.035, 0]} scale={[9.8, 0.08, 6.4]} color="#fff4df" radius={0.2} />
+      <SoftBox position={[0, 0.08, 0.05]} scale={[7.2, 0.1, 4.25]} color="#bdefff" radius={0.28} cast={false} />
+      <mesh position={[0, 0.15, 0.05]} rotation={[-Math.PI / 2, 0, 0]} scale={[3.4, 2.0, 1]} receiveShadow>
+        <circleGeometry args={[1, 72]} />
+        <meshStandardMaterial color="#52d9ff" roughness={0.42} metalness={0.02} transparent opacity={0.74} />
+      </mesh>
+      <mesh position={[0, 0.165, 0.05]} rotation={[-Math.PI / 2, 0, 0]} scale={[3.15, 1.65, 1]} receiveShadow>
+        <ringGeometry args={[0.72, 1.0, 72]} />
+        <meshStandardMaterial color="#e9fbff" roughness={0.56} transparent opacity={0.66} />
+      </mesh>
+      {[-1.8, 0, 1.8].map((x, index) => (
+        <Pole key={x} position={[x, 0.24, 0.05]} height={3.25} color={index % 2 ? '#fff6df' : '#ff8bc7'} radius={0.025} rotation={[Math.PI / 2, 0, 0]} />
+      ))}
+      <group position={[-3.28, 0, -1.35]}>
+        <Pole position={[0, 0.58, 0]} height={0.98} color="#b7c0c2" radius={0.04} />
+        <Pole position={[0.42, 0.58, 0]} height={0.98} color="#b7c0c2" radius={0.04} />
+        {[0.25, 0.5, 0.75].map((y) => (
+          <Pole key={y} position={[0.21, y, 0]} height={0.42} color="#b7c0c2" radius={0.025} rotation={[0, 0, Math.PI / 2]} />
+        ))}
+      </group>
+      <SoftBox position={[-3.72, 1.6, 2.62]} scale={[2.9, 0.2, 1.0]} color="#fff6df" radius={0.16} />
+      <SoftBox position={[-3.72, 1.82, 2.58]} scale={[3.1, 0.08, 1.14]} color="#71d8ef" radius={0.09} />
+      <Pole position={[-4.85, 0.82, 2.62]} height={1.6} color="#b7c0c2" radius={0.05} />
+      <Pole position={[-2.58, 0.82, 2.62]} height={1.6} color="#b7c0c2" radius={0.05} />
+      <SoftBox position={[2.9, 0.46, 2.38]} scale={[1.55, 0.72, 0.76]} color="#fff6df" radius={0.12} />
+      <SoftBox position={[2.9, 0.9, 2.0]} scale={[1.3, 0.14, 0.1]} color="#2778e6" radius={0.03} cast={false} />
+      <WorldLabel position={[0, 2.22, 2.4]} tone="green">SWIMMING POOL</WorldLabel>
+      <WorldLabel position={[2.9, 1.28, 1.72]} tone="cream">WALK SLOW</WorldLabel>
+      <SoftBox position={[37.6 - 39.2, 0.04, 57.45 - 55.2]} scale={[1.58, 0.05, 1.58]} color="#dbffe5" radius={0.14} cast={false} />
+      <group position={[-1.65, 0.28, 1.35]} rotation={[0, 0.3, 0]}>
+        <BuildPieceMesh pieceId="bridge" />
+      </group>
+      {[[-4.8, 0, -2.8], [4.6, 0, -2.5], [4.2, 0, 2.95]].map((position, index) => (
+        <Tree key={`pool-tree-${index}`} position={position as [number, number, number]} scale={0.72 + index * 0.08} color={index % 2 ? '#75d23d' : palette.green} />
+      ))}
+      <GardenPlanter position={[4.5, 0, 1.42]} color="#71d8ef" />
     </group>
   );
 }
@@ -1107,6 +1303,10 @@ function FarAdventureLoop() {
       <FlatOval position={[48.1, -0.023, 30.2]} scale={[6.35, 4.5, 1]} color="#ffe9f3" rotation={-0.03} />
       <FlatOval position={[52.0, -0.022, 38.0]} scale={[2.1, 6.9, 1]} color={palette.path} rotation={-0.38} />
       <FlatOval position={[58.2, -0.021, 46.8]} scale={[7.4, 5.7, 1]} color="#c8f5c2" rotation={0.04} />
+      <FlatOval position={[44.4, -0.020, 52.9]} scale={[7.6, 1.72, 1]} color={palette.path} rotation={-0.34} />
+      <FlatOval position={[39.2, -0.019, 55.2]} scale={[6.1, 4.2, 1]} color="#bdefff" rotation={-0.12} />
+      <FlatOval position={[63.4, -0.020, 35.6]} scale={[7.5, 1.62, 1]} color={palette.path} rotation={-0.38} />
+      <FlatOval position={[71.3, -0.019, 31.7]} scale={[6.2, 3.8, 1]} color="#fff0cd" rotation={-0.08} />
 
       <SoftBox position={[38.0, 0.04, 23.9]} scale={[17.5, 0.05, 1.25]} color="#5f6469" radius={0.08} cast={false} />
       {Array.from({ length: 9 }, (_, index) => (
@@ -1117,10 +1317,14 @@ function FarAdventureLoop() {
       <MovingBus />
       <GreatWorldMall />
       <ZooPark />
+      <ToyTigerRide />
+      <SwimmingPool />
+      <LegoShop />
 
       <HdbBlock position={[39.0, 0, 43.9]} floors={8} accent="#ffd987" />
       <HdbBlock position={[47.4, 0, 45.3]} floors={9} accent="#a9d4ff" />
       <HdbBlock position={[64.6, 0, 55.5]} floors={7} accent="#ee9a6d" />
+      <HdbBlock position={[76.8, 0, 43.6]} floors={8} accent="#b4a4ff" />
       {[
         [32.4, 0, 31.4],
         [40.0, 0, 31.9],
@@ -1130,10 +1334,14 @@ function FarAdventureLoop() {
         [63.2, 0, 43.2],
         [53.4, 0, 53.5],
         [62.8, 0, 52.6],
+        [36.2, 0, 60.4],
+        [44.9, 0, 58.8],
+        [68.9, 0, 36.2],
+        [76.6, 0, 34.4],
       ].map((position, index) => (
         <Tree key={`far-tree-${index}`} position={position as [number, number, number]} scale={index % 2 ? 0.86 : 1.02} color={index % 3 ? palette.green : '#75d23d'} />
       ))}
-      {[35.9, 42.5, 50.8, 55.0, 63.4].map((x, index) => (
+      {[35.9, 42.5, 50.8, 55.0, 63.4, 70.6, 77.0].map((x, index) => (
         <Bush key={`far-bush-${index}`} position={[x, 0, 34.0 + index * 3.4]} scale={0.96} />
       ))}
     </group>
@@ -1220,8 +1428,8 @@ export function PlaygroundEnvironment() {
         shadow-mapSize-width={1536}
         shadow-mapSize-height={1536}
         shadow-camera-left={-34}
-        shadow-camera-right={78}
-        shadow-camera-top={72}
+        shadow-camera-right={94}
+        shadow-camera-top={84}
         shadow-camera-bottom={-26}
       />
 

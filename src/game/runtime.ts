@@ -16,9 +16,9 @@ export const PLAYER_EYE_HEIGHT = 0.94;
 export const CHARACTER_GROUND_Y = 0.04;
 export const WORLD_BOUNDS = {
   minX: -14.2,
-  maxX: 66.5,
+  maxX: 82.5,
   minZ: -10.2,
-  maxZ: 62.5,
+  maxZ: 70.5,
 };
 
 export const BUS_RIDE_POINTS = [
@@ -40,6 +40,14 @@ export const BUS_IDLE_ROUTE_POINTS = [
 
 export const MALL_TRAIN_CENTER = new Vector3(48.1, CHARACTER_GROUND_Y, 30.2);
 export const MALL_TRAIN_RADIUS = 2.1;
+
+export const TIGER_RIDE_POINTS = [
+  new Vector3(63.6, 0.2, 49.6),
+  new Vector3(65.6, 0.2, 48.7),
+  new Vector3(67.3, 0.2, 50.35),
+  new Vector3(66.2, 0.2, 52.1),
+  new Vector3(63.9, 0.2, 51.65),
+];
 
 export interface CharacterSpec {
   id: CharacterId;
@@ -231,6 +239,26 @@ export const ACTIVITY_ANCHORS: ActivityAnchor[] = [
     animation: 'walk',
     rewardPiece: 'flower',
   },
+  {
+    id: 'swimPool',
+    label: 'SWIM POOL',
+    position: new Vector3(40.9, 0, 55.85),
+    radius: 1.8,
+    destination: new Vector3(35.85, 0.04, 55.05),
+    duration: 9.2,
+    animation: 'swim',
+    rewardPiece: 'bridge',
+  },
+  {
+    id: 'tigerRide',
+    label: 'TIGER SAFARI RIDE',
+    position: new Vector3(63.6, 0, 49.6),
+    radius: 1.95,
+    destination: new Vector3(63.9, 0.04, 51.65),
+    duration: 4.2,
+    animation: 'swingSit',
+    rewardPiece: 'star',
+  },
 ];
 
 export interface Collectible {
@@ -255,6 +283,9 @@ export const COLLECTIBLES: Collectible[] = [
   { id: 'star-bus-stop', label: 'Bus Stop Star', position: new Vector3(28.75, 0.76, 21.15), rewardPiece: 'cube' },
   { id: 'star-great-world', label: 'Great World Star', position: new Vector3(49.55, 0.82, 32.5), rewardPiece: 'bridge' },
   { id: 'star-zoo', label: 'Zoo Star', position: new Vector3(58.85, 0.84, 45.55), rewardPiece: 'arch' },
+  { id: 'star-pool', label: 'Pool Star', position: new Vector3(41.6, 0.82, 58.15), rewardPiece: 'fence' },
+  { id: 'star-tiger', label: 'Tiger Star', position: new Vector3(66.75, 0.85, 50.25), rewardPiece: 'star' },
+  { id: 'star-lego', label: 'Lego Shop Star', position: new Vector3(72.05, 0.82, 31.75), rewardPiece: 'cube' },
 ];
 
 export interface SnapPad {
@@ -280,6 +311,8 @@ export const SNAP_PADS: SnapPad[] = [
   { id: 'pad-bus-stop', label: 'Bus Stop Pad', position: new Vector3(29.9, 0.02, 22.25), radius: 1.18 },
   { id: 'pad-great-world', label: 'Great World Pad', position: new Vector3(50.7, 0.02, 28.4), radius: 1.2 },
   { id: 'pad-zoo-gate', label: 'Zoo Gate Pad', position: new Vector3(55.0, 0.02, 43.15), radius: 1.2 },
+  { id: 'pad-swimming-pool', label: 'Pool Float Pad', position: new Vector3(37.6, 0.02, 57.45), radius: 1.18 },
+  { id: 'pad-lego-shop', label: 'Lego Display Pad', position: new Vector3(72.4, 0.02, 33.45), radius: 1.18 },
 ];
 
 export interface NeighborhoodInteraction {
@@ -538,6 +571,34 @@ export const NEIGHBORHOOD_INTERACTIONS: NeighborhoodInteraction[] = [
     rewardPiece: 'arch',
     status: 'The panda munched bamboo behind the fence',
     repeatStatus: 'The panda habitat stays peaceful',
+  },
+  {
+    id: 'pool-rules',
+    actorId: 'pool-coach',
+    actorType: 'human',
+    label: 'Pool Coach',
+    action: 'LISTEN POOL RULES',
+    repeatAction: 'CHECK POOL RULES',
+    position: new Vector3(36.4, 0, 53.35),
+    radius: 1.15,
+    zone: 'swimmingPool',
+    rewardPiece: 'fence',
+    status: 'Pool Coach reminded everyone to swim with a grown-up',
+    repeatStatus: 'Pool Coach says walk slowly near water',
+  },
+  {
+    id: 'lego-build',
+    actorId: 'lego-helper',
+    actorType: 'human',
+    label: 'Lego Helper',
+    action: 'BUILD LEGO SET',
+    repeatAction: 'LOOK AT LEGO AGAIN',
+    position: new Vector3(70.8, 0, 31.8),
+    radius: 1.45,
+    zone: 'legoShop',
+    rewardPiece: 'cube',
+    status: 'Rae found a colorful Lego set',
+    repeatStatus: 'The Lego shelves are full of bright bricks',
   },
 ];
 

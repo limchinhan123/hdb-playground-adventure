@@ -15,6 +15,7 @@ import {
   MALL_TRAIN_RADIUS,
   NEIGHBORHOOD_INTERACTIONS,
   SNAP_PADS,
+  TIGER_RIDE_POINTS,
   WORLD_BOUNDS,
   distance2D,
   nearestActivity,
@@ -35,6 +36,15 @@ const CAMERA_TARGET = new Vector3();
 const CAMERA_LOOK = new Vector3();
 const UNIT_Y = new Vector3(0, 1, 0);
 const BUS_RIDE_CURVE = new CatmullRomCurve3(BUS_RIDE_POINTS);
+const TIGER_RIDE_CURVE = new CatmullRomCurve3(TIGER_RIDE_POINTS);
+
+function isHiddenRideActivity(activity: ActivityId | null) {
+  return activity === 'busRide' || activity === 'mallTrain' || activity === 'tigerRide';
+}
+
+function isTogetherActivity(activity: ActivityId | null) {
+  return activity === 'busRide' || activity === 'mallTrain' || activity === 'tigerRide' || activity === 'swimPool';
+}
 
 const actionRuntime: Record<CharacterId, {
   started: number;
@@ -100,6 +110,10 @@ function activityStatus(activity: ActivityId) {
       return 'Riding the Great World train';
     case 'zooTrail':
       return 'Walking the zoo safari trail';
+    case 'swimPool':
+      return 'Swimming end-to-end at the pool';
+    case 'tigerRide':
+      return 'Riding the safe tiger safari';
     default:
       return 'Jumping';
   }
@@ -156,6 +170,23 @@ export function CharacterController() {
       return;
     }
 
+    const neighborhoodInteraction = nearestNeighborhoodInteraction(pose);
+    const hasFreshNeighborhoodQuest = Boolean(
+      neighborhoodInteraction && !state.friendship.completed.includes(neighborhoodInteraction.id),
+    );
+
+    if (neighborhoodInteraction && hasFreshNeighborhoodQuest) {
+      dispatch({
+        type: 'complete-friendship',
+        quest: neighborhoodInteraction.id,
+        rewardPiece: neighborhoodInteraction.rewardPiece,
+        petId: neighborhoodInteraction.petId,
+      });
+      dispatch({ type: 'set-status', status: neighborhoodInteraction.status });
+      pose.animation = neighborhoodInteraction.actorType === 'human' ? 'wave' : 'point';
+      return;
+    }
+
     const pad = nearestSnapPad(pose);
     if (pad) {
       const build = state.placedBuilds[pad.id];
@@ -175,7 +206,12 @@ export function CharacterController() {
       return;
     }
 
-    const neighborhoodInteraction = nearestNeighborhoodInteraction(pose);
+    const activity = nearestActivity(pose);
+    if (activity && !hasFreshNeighborhoodQuest) {
+      startActivity(state.activeCharacterId, activity.id, dispatch);
+      return;
+    }
+
     if (neighborhoodInteraction) {
       const alreadyCompleted = state.friendship.completed.includes(neighborhoodInteraction.id);
       dispatch({
@@ -189,7 +225,6 @@ export function CharacterController() {
       return;
     }
 
-    const activity = nearestActivity(pose);
     if (activity) {
       startActivity(state.activeCharacterId, activity.id, dispatch);
       return;
@@ -370,6 +405,21 @@ export function CharacterController() {
         active.x = point.x;
         active.z = point.z;
         active.yaw = MathUtils.damp(active.yaw, Math.atan2(tangent.x, tangent.z), 5, delta);
+      } else if (active.activity === 'tigerRide') {
+        const point = TIGER_RIDE_CURVE.getPointAt(eased);
+        const tangent = TIGER_RIDE_CURVE.getTangentAt(eased);
+        active.x = point.x;
+        active.z = point.z;
+        active.yaw = MathUtils.damp(active.yaw, Math.atan2(tangent.x, tangent.z), 5, delta);
+      } else if (active.activity === 'swimPool') {
+        const outbound = eased <= 0.5;
+        const lapProgress = outbound ? ease(eased * 2) : 1 - ease((eased - 0.5) * 2);
+        active.x = MathUtils.lerp(START.x, END.x, lapProgress);
+        active.z = MathUtils.lerp(START.z, END.z, lapProgress);
+        const yawTarget = outbound
+          ? Math.atan2(END.x - START.x, END.z - START.z)
+          : Math.atan2(START.x - END.x, START.z - END.z);
+        active.yaw = MathUtils.damp(active.yaw, yawTarget, 6, delta);
       } else {
         active.x = MathUtils.lerp(START.x, END.x, eased);
         active.z = MathUtils.lerp(START.z, END.z, eased);
@@ -382,6 +432,10 @@ export function CharacterController() {
       else if (active.activity === 'balanceBeam') active.y = CHARACTER_GROUND_Y + 0.24;
       else if (active.activity === 'mallTrain') active.y = -1.35;
       else if (active.activity === 'busRide') active.y = CHARACTER_GROUND_Y + 0.34 + Math.sin(eased * Math.PI * 4) * 0.035;
+      else if (active.activity === 'swimPool') {
+        active.y = CHARACTER_GROUND_Y + 0.1 + Math.sin(eased * Math.PI * 6) * 0.035;
+      }
+      else if (active.activity === 'tigerRide') active.y = CHARACTER_GROUND_Y + 0.54 + Math.sin(eased * Math.PI * 4) * 0.035;
       else if (active.activity === 'zooTrail') {
         active.y = CHARACTER_GROUND_Y + Math.sin(eased * Math.PI) * 0.12;
         active.yaw = MathUtils.damp(active.yaw, Math.PI / 2.4, 5, delta);
@@ -394,6 +448,11 @@ export function CharacterController() {
           active.yaw = Math.PI;
         } else if (active.activity === 'busRide') {
           const finalPoint = BUS_RIDE_POINTS[BUS_RIDE_POINTS.length - 1];
+          active.x = finalPoint.x;
+          active.z = finalPoint.z;
+          active.yaw = Math.PI / 2;
+        } else if (active.activity === 'tigerRide') {
+          const finalPoint = TIGER_RIDE_POINTS[TIGER_RIDE_POINTS.length - 1];
           active.x = finalPoint.x;
           active.z = finalPoint.z;
           active.yaw = Math.PI / 2;
@@ -419,11 +478,11 @@ export function CharacterController() {
       active.animation = runtime.swingAmplitude > 0.36 ? 'swingPump' : 'swingSit';
     }
 
-    if (active.mode === 'autoActivity' && (active.activity === 'busRide' || active.activity === 'mallTrain')) {
+    if (active.mode === 'autoActivity' && isTogetherActivity(active.activity)) {
       FORWARD.set(Math.sin(active.yaw), 0, -Math.cos(active.yaw));
       SIDE.set(FORWARD.z, 0, -FORWARD.x);
       const rideSide = state.activeCharacterId === 'rae' ? -0.42 : 0.42;
-      const rideBack = active.activity === 'busRide' ? -0.2 : 0.48;
+      const rideBack = active.activity === 'mallTrain' ? 0.48 : active.activity === 'swimPool' ? 0.24 : active.activity === 'tigerRide' ? 0.16 : -0.2;
       TARGET.set(active.x, 0, active.z).addScaledVector(SIDE, rideSide).addScaledVector(FORWARD, rideBack);
       companion.x = MathUtils.damp(companion.x, TARGET.x, 12, delta);
       companion.z = MathUtils.damp(companion.z, TARGET.z, 12, delta);
@@ -431,9 +490,9 @@ export function CharacterController() {
       companion.yaw = active.yaw;
       companion.mode = 'autoActivity';
       companion.activity = active.activity;
-      companion.animation = active.activity === 'mallTrain' ? 'swingSit' : 'idle';
+      companion.animation = active.activity === 'swimPool' ? 'swim' : active.activity === 'mallTrain' || active.activity === 'tigerRide' ? 'swingSit' : 'idle';
       companion.speed = 0;
-    } else if (companion.mode !== 'floor' && (companion.activity === 'busRide' || companion.activity === 'mallTrain')) {
+    } else if (companion.mode !== 'floor' && isTogetherActivity(companion.activity)) {
       companion.mode = 'floor';
       companion.activity = null;
       companion.y = CHARACTER_GROUND_Y;
@@ -460,12 +519,16 @@ export function CharacterController() {
     const pad = nearestSnapPad(active);
     const neighborhoodInteraction = nearestNeighborhoodInteraction(active);
     const activity = nearestActivity(active);
+    const hasFreshNeighborhoodQuest = Boolean(
+      neighborhoodInteraction && !state.friendship.completed.includes(neighborhoodInteraction.id),
+    );
     const key = state.settings.controls.action === 'Space' ? 'SPACE' : state.settings.controls.action;
     if (active.mode === 'swing') setPrompt('UP/DOWN PUMP · SPACE EXIT');
     else if (active.mode !== 'floor') setPrompt('PLAYING...');
     else if (collectible) setPrompt(`${key} COLLECT ${collectible.label.toUpperCase()}`);
     else if (pad && state.placedBuilds[pad.id]) setPrompt(`${key} ROTATE · BACKSPACE REMOVE`);
     else if (pad) setPrompt(`${key} BUILD ${pad.label.toUpperCase()}`);
+    else if (activity && !hasFreshNeighborhoodQuest) setPrompt(`${key} ${activity.label}`);
     else if (neighborhoodInteraction) {
       const done = state.friendship.completed.includes(neighborhoodInteraction.id);
       setPrompt(`${key} ${done ? neighborhoodInteraction.repeatAction : neighborhoodInteraction.action}`);
@@ -499,7 +562,7 @@ function CharacterActor({ id, active }: { id: CharacterId; active: boolean }) {
   useFrame(({ clock }, delta) => {
     if (!group.current) return;
     const pose = runtimeCharacters[id];
-    const hiddenForRide = pose.mode === 'autoActivity' && (pose.activity === 'busRide' || pose.activity === 'mallTrain');
+    const hiddenForRide = pose.mode === 'autoActivity' && isHiddenRideActivity(pose.activity);
     group.current.visible = !hiddenForRide;
     group.current.scale.setScalar(hiddenForRide ? 0.001 : 1);
     group.current.position.x = MathUtils.damp(group.current.position.x, pose.x, 16, delta);
@@ -529,7 +592,7 @@ function CharacterNameTag({ id }: { id: CharacterId }) {
   useFrame(() => {
     if (!label.current) return;
     const pose = runtimeCharacters[id];
-    const hiddenForRide = pose.mode === 'autoActivity' && (pose.activity === 'busRide' || pose.activity === 'mallTrain');
+    const hiddenForRide = pose.mode === 'autoActivity' && isHiddenRideActivity(pose.activity);
     label.current.style.display = hiddenForRide ? 'none' : '';
   });
 
@@ -545,19 +608,19 @@ function CharacterNameTag({ id }: { id: CharacterId }) {
 function ToyCharacter({ id, animation, active }: { id: CharacterId; animation: AnimationClip; active: boolean }) {
   const spec = CHARACTER_SPECS[id];
   const group = useRef<Group>(null);
-  const phaseSpeed = animation === 'run' ? 10 : animation === 'walk' ? 6.5 : 2.8;
+  const phaseSpeed = animation === 'run' ? 10 : animation === 'swim' ? 7.4 : animation === 'walk' ? 6.5 : 2.8;
   const armSwing = useMemo(() => ({ left: 0, right: 0 }), []);
   const scale = id === 'rae' ? 1.04 : 0.96;
 
   useFrame(({ clock }) => {
     if (!group.current) return;
     const pose = runtimeCharacters[id];
-    const hiddenForRide = pose.mode === 'autoActivity' && (pose.activity === 'busRide' || pose.activity === 'mallTrain');
+    const hiddenForRide = pose.mode === 'autoActivity' && isHiddenRideActivity(pose.activity);
     const phase = clock.getElapsedTime() * phaseSpeed;
     const moving = animation === 'run' || animation === 'walk';
     group.current.visible = !hiddenForRide;
     group.current.scale.setScalar(hiddenForRide ? 0.001 : scale);
-    group.current.position.y = Math.sin(phase * 2) * (moving ? 0.035 : 0.01);
+    group.current.position.y = Math.sin(phase * 2) * (moving || animation === 'swim' ? 0.035 : 0.01);
     armSwing.left = moving ? Math.sin(phase) * 0.45 : animation === 'wave' ? -1.25 + Math.sin(phase * 1.8) * 0.2 : -0.14;
     armSwing.right = moving ? -Math.sin(phase) * 0.45 : animation === 'point' ? -1.05 : 0.14;
   });
@@ -685,6 +748,7 @@ function Limb({ side, color, shoulderColor, animation, active }: { side: number;
     let angle = (animation === 'run' || animation === 'walk') ? Math.sin(phase) * side * 0.56 : side * 0.18;
     if (animation === 'wave' && side < 0) angle = -1.2 + Math.sin(phase * 1.6) * 0.24;
     if (animation === 'point' && side > 0) angle = 1.05;
+    if (animation === 'swim') angle = side * 0.86 + Math.sin(phase * 1.25) * 0.42;
     if (animation.includes('Climb') || animation.includes('net')) angle = side * 0.95 + Math.sin(phase) * 0.2;
     arm.current.rotation.z = angle;
   });
@@ -711,7 +775,8 @@ function Leg({ side, color, shoeColor, animation }: { side: number; color: strin
   useFrame(({ clock }) => {
     if (!leg.current) return;
     const phase = clock.getElapsedTime() * (animation === 'run' ? 10 : 6.5);
-    leg.current.rotation.x = (animation === 'run' || animation === 'walk') ? Math.sin(phase) * side * 0.32 : 0;
+    if (animation === 'swim') leg.current.rotation.x = Math.sin(phase * 1.35 + side) * 0.38;
+    else leg.current.rotation.x = (animation === 'run' || animation === 'walk') ? Math.sin(phase) * side * 0.32 : 0;
   });
   return (
     <group ref={leg} position={[side * 0.105, 0.33, 0]}>

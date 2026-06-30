@@ -321,6 +321,8 @@ export const QUEST_LABELS: Record<QuestId, string> = {
   busRide: 'Ride the bus',
   mallTrain: 'Great World train',
   zooTrail: 'Zoo safari walk',
+  swimPool: 'Swim at pool',
+  tigerRide: 'Tiger safari ride',
   collectStars: 'Find stars',
   builder: 'Build on pads',
 };

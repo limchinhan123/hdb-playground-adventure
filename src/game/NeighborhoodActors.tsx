@@ -22,6 +22,8 @@ const actorState: Record<NeighborhoodActorId, { x: number; z: number; yaw: numbe
   'mall-guide': { x: 45.65, z: 29.0, yaw: -0.45, target: 0 },
   'zoo-ranger': { x: 54.55, z: 44.05, yaw: 0.65, target: 0 },
   'zoo-keeper': { x: 61.0, z: 46.4, yaw: -0.85, target: 0 },
+  'pool-coach': { x: 36.4, z: 53.35, yaw: 0.6, target: 0 },
+  'lego-helper': { x: 70.8, z: 31.8, yaw: -0.45, target: 0 },
   momo: { x: -5.85, z: 11.85, yaw: 0.35, target: 0 },
   biscuit: { x: 6.65, z: 13.9, yaw: -0.75, target: 0 },
 };
@@ -198,6 +200,8 @@ export function NeighborhoodActors() {
       <HumanNpc id="mall-guide" name="Mall Guide" color="#ffe06d" accent="#ff8a35" />
       <HumanNpc id="zoo-ranger" name="Zoo Ranger" color="#95e06c" accent="#5fb654" />
       <HumanNpc id="zoo-keeper" name="Zoo Keeper" color="#ffcf80" accent="#b37a44" />
+      <HumanNpc id="pool-coach" name="Pool Coach" color="#71d8ef" accent="#2778e6" />
+      <HumanNpc id="lego-helper" name="Lego Helper" color="#ff6d74" accent="#ffe05b" />
       <ToyPet id="momo" name="Momo" kind="cat" />
       <ToyPet id="biscuit" name="Biscuit" kind="puppy" />
     </>
